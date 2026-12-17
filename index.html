@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche de recensement des arbres remarquables de Charente</title>
+<meta name="description" content="Fiche de recensement des arbres remarquables de Charente, avec aide selon la notice explicative, localisation GPS et ajout de photo.">
+<style>
+:root{--vert:#90bc87;--bleu:#435967;--orange:#f28b43;--fond:#fafafa;--texte:#1f2a33;--alerte:#fff4e5}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:var(--fond);color:var(--texte);line-height:1.5}
+header{background:var(--vert);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.4rem}
+header p{margin:4px 0 0;font-size:.9rem}
+main{max-width:780px;margin:0 auto;padding:16px 16px 40px}
+h2{color:var(--orange);font-size:1.15rem;margin:26px 0 8px}
+details{background:#fff;border:1px solid #cfd8cc;border-radius:10px;padding:10px 14px;margin:14px 0;font-size:.92rem}
+summary{cursor:pointer;font-weight:700;color:var(--bleu)}
+fieldset{border:1px solid #cfd8cc;border-radius:10px;background:#fff;padding:14px 16px;margin:0 0 16px}
+legend{color:var(--orange);font-weight:700;padding:0 6px;font-size:1rem}
+label,.lab{display:block;font-size:.9rem;margin:8px 0 2px;color:var(--bleu);font-weight:600}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid #b9c4b4;border-radius:6px;font:inherit;background:#fff}
+textarea{min-height:70px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.row{grid-template-columns:1fr}}
+.check{display:flex;gap:8px;align-items:center;font-weight:400;margin:6px 0}
+.check input{width:auto}
+.aide{font-size:.85rem;color:#4d5d66;background:#f3f7f1;border-left:3px solid var(--vert);padding:6px 10px;margin:4px 0 6px;border-radius:4px}
+.alerte{display:none;background:var(--alerte);border-left:3px solid var(--orange);padding:8px 12px;border-radius:4px;margin:8px 0;font-size:.9rem}
+.alerte.on{display:block}
+small{color:#5b6b75}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+button{background:var(--vert);color:#fff;border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.sec{background:var(--bleu)}
+#msg{font-size:.9rem;color:var(--bleu);min-height:1.2em}
+#apercu{max-width:220px;margin-top:8px;border-radius:6px;display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Fiche de recensement des arbres remarquables de Charente</h1>
+  <p>Inventaire continu depuis avril 2025. Chaque rubrique renvoie à la notice explicative, pour vous guider dans vos réponses.</p>
+</header>
+<main>
+
+<details open>
+  <summary>Avant de commencer : la notice en 1 minute</summary>
+  <p>Un arbre remarquable se distingue par son âge, ses dimensions, sa forme, sa rareté, son histoire ou son rôle dans le paysage (notice, p. 6). Il faut une fiche par arbre. Un arbre privé ne peut être recensé qu'avec l'accord de son propriétaire : sans accord, ne décrivez que ce qui est visible depuis l'espace public (notice, p. 6).</p>
+  <p>Matériel utile sur le terrain : mètre ruban, cordelette, dendromètre ou deux bâtons de 20 cm pour la croix du bûcheron, appareil photo (notice, p. 7).</p>
+  <p>Fiche et notice officielles (PDF, pages 1 à 12) : <a href="https://files.appli-intramuros.com/files/news/attachments/7192/2026113017633330956_fiche-et-notice.pdf" target="_blank" rel="noopener">ouvrir le PDF</a></p>
+</details>
+
+<form id="fiche" onsubmit="event.preventDefault()">
+
+<fieldset>
+  <legend>1. Localisation</legend>
+  <div class="aide">Notice, p. 8 : indiquez la commune, le lieu-dit et les repères qui permettront de retrouver l'arbre.</div>
+  <div class="row">
+    <div><label for="commune">Commune</label><input id="commune" name="commune"></div>
+    <div><label for="cp">Code postal (16…)</label><input id="cp" name="cp" inputmode="numeric" maxlength="5"></div>
+  </div>
+  <label for="lieu">Lieu-dit</label><input id="lieu" name="lieu">
+  <label for="gps">Coordonnées GPS (si possible)</label>
+  <div class="row">
+    <input id="gps" name="gps" placeholder="ex. 45.65, 0.15">
+    <button type="button" class="sec" id="btn-gps">Remplir avec ma position</button>
+  </div>
+  <div class="aide" id="gps-aide">Le bouton utilise la localisation de votre appareil. Il ne fonctionne que si vous l'autorisez. Sinon, saisissez les coordonnées à la main, par exemple depuis votre application de carte.</div>
+  <label for="reperes">Éléments paysagers permettant de repérer l'arbre</label><textarea id="reperes" name="reperes"></textarea>
+</fieldset>
+
+<fieldset>
+  <legend>2. Description</legend>
+  <div class="aide">Notice, p. 8 : cochez toutes les raisons qui font selon vous que l'arbre est remarquable. Si aucune ne convient, décrivez-la dans « Situation particulière ».</div>
+  <span class="lab">Pourquoi cet arbre est-il remarquable ? (plusieurs choix possibles)</span>
+  <label class="check"><input type="checkbox" id="r_dim"> Dimensions exceptionnelles pour l'essence</label>
+  <label class="check"><input type="checkbox" id="r_coutume"> Coutumes (arbre des mariés…)</label>
+  <label class="check"><input type="checkbox" id="r_legende"> Légendes (guérisseur, vœux, magie…)</label>
+  <label class="check"><input type="checkbox" id="r_relig"> Pratiques religieuses (statue, saint, pèlerinage…)</label>
+  <label class="check"><input type="checkbox" id="r_bota"> Particularité botanique (essence rare, survivant, greffe, floraison…)</label>
+  <label class="check"><input type="checkbox" id="r_aspect"> Aspect (forme du tronc, port…)</label>
+  <label class="check"><input type="checkbox" id="r_sol"> Nature du sol peu ordinaire</label>
+  <label class="check"><input type="checkbox" id="r_site"> Site ou situation exceptionnelle</label>
+  <label class="check"><input type="checkbox" id="r_autre"> Autre particularité (rocher, racines enrobant une pierre ou une clôture, tronc soudé…)</label>
+  <label class="check"><input type="checkbox" id="r_age"> Âge exceptionnel</label>
+  <label class="check"><input type="checkbox" id="r_histoire"> Histoire (rôle local ou agricole, poésie, chanson, tableau…)</label>
+
+  <label for="essence">Essence : nom français ou scientifique, et nom local ou propre à l'arbre s'il existe</label>
+  <input id="essence" name="essence" placeholder="ex. chêne pédonculé, « le chêne de la Vierge »">
+  <div class="aide">Vous pouvez vous aider d'une application comme Pl@ntNet.</div>
+
+  <label for="mesure_h">Hauteur : méthode</label>
+  <select id="mesure_h" name="mesure_h">
+    <option value="">— choisir —</option>
+    <option>Mesure précise (dendromètre ou croix du bûcheron)</option>
+    <option>Estimation à l'œil, à partir d'une référence (bâton de 1 m…)</option>
+  </select>
+  <label for="hauteur">Hauteur (m)</label><input id="hauteur" name="hauteur" inputmode="decimal">
+  <div class="aide">Croix du bûcheron (notice, p. 9) : placez-vous à une distance égale à la hauteur de l'arbre, visez le sommet avec deux baguettes de même longueur tenues en croix, puis reculez ou avancez jusqu'à ce que le haut de la baguette verticale coïncide avec le sommet. Votre distance au tronc est la hauteur.</div>
+
+  <label for="circ">Circonférence du tronc à 1,30 m du sol (en cm)</label>
+  <input id="circ" name="circ" inputmode="decimal">
+  <div class="aide">Mesurez avec un mètre ruban, en centimètres, à 1,30 m du sol (notice, p. 9). Pour un arbre à plusieurs troncs, indiquez les dimensions de la cépée et de chaque brin.</div>
+
+  <label for="age_type">Âge : connu ou estimé ?</label>
+  <select id="age_type" name="age_type">
+    <option value="">— choisir —</option>
+    <option>Connu précisément</option>
+    <option>Estimé</option>
+  </select>
+  <label for="age">Âge (ou fourchette d'âge)</label><input id="age" name="age">
+  <label for="age_source">Source de l'information (carte ancienne, carte postale, photo, cadastre, témoignage, écrit…)</label>
+  <input id="age_source" name="age_source">
+  <div class="aide">Donnez une fourchette si vous estimez l'âge (témoignages, dimensions, bâti voisin). Ne faites en aucun cas de sondage à la tarière (notice, p. 9).</div>
+
+  <label for="situation">Situation particulière : personnage, fait historique, événement, légende, croyance ou coutume</label>
+  <textarea id="situation" name="situation"></textarea>
+  <div class="aide">Cette partie est très importante (notice, p. 9) : donnez si possible vos sources (témoignages, traditions orales, documents écrits).</div>
+</fieldset>
+
+<fieldset>
+  <legend>3. Forme et intérêt esthétique</legend>
+  <div class="aide">Notice, p. 10 : une forme « libre » est un arbre non taillé ; « architecturée » désigne un arbre taillé (gobelet, tonnelle, têtard, espalier…).</div>
+  <label for="forme">Forme</label>
+  <select id="forme" name="forme"><option value="">— choisir —</option><option>Libre</option><option>Architecturée</option></select>
+  <label for="esthetique">Intérêt esthétique : si oui, lequel (tronc, écorce, floraison…)</label>
+  <input id="esthetique" name="esthetique">
+  <label for="morpho">Caractéristiques morphologiques (plusieurs troncs, tronc creux, arbre porte-gui…)</label>
+  <textarea id="morpho" name="morpho"></textarea>
+</fieldset>
+
+<fieldset>
+  <legend>4. Valorisation</legend>
+  <label for="valorisation">L'arbre est-il déjà mis en valeur ?</label>
+  <select id="valorisation" name="valorisation"><option value="">— choisir —</option><option>Oui</option><option>Non</option></select>
+  <label for="mode_valo">Si oui, comment ? (fléchage, panneau descriptif, soins appropriés, brochure…)</label>
+  <input id="mode_valo" name="mode_valo">
+</fieldset>
+
+<fieldset>
+  <legend>5. Accessibilité</legend>
+  <label for="acces_public">L'arbre est-il accessible librement au public ?</label>
+  <select id="acces_public" name="acces_public"><option value="">— choisir —</option><option>Oui</option><option>Non</option></select>
+  <label for="niveau_acces">Niveau d'accès</label>
+  <select id="niveau_acces" name="niveau_acces"><option value="">— choisir —</option><option>Facile</option><option>Assez facile</option><option>Difficile</option></select>
+  <div class="aide">Facile : à proximité immédiate d'une route ou d'un chemin carrossable. Assez facile : visible en moins d'un quart d'heure de marche sur un chemin sans difficulté. Difficile : plus d'un quart d'heure de marche, ou obstacles (broussailles, dénivelé…) (notice, p. 10).</div>
+</fieldset>
+
+<fieldset>
+  <legend>6. Propriétaire</legend>
+  <div class="aide">Notice, p. 6 et 10 : sur propriété privée, un arbre ne peut pas être recensé sans l'accord du propriétaire.</div>
+  <label for="contact_prop">Avez-vous pris contact avec le propriétaire ?</label>
+  <select id="contact_prop" name="contact_prop"><option value="">— choisir —</option><option>Oui</option><option>Non</option></select>
+  <div class="alerte" id="alerte-prop">Propriété privée et pas de contact : ne renseignez que ce qui est visible depuis l'espace public, et ne franchissez pas la limite de propriété (notice, p. 6).</div>
+  <div class="row">
+    <div><label for="proprio_nom">Nom du propriétaire</label><input id="proprio_nom" name="proprio_nom"></div>
+    <div><label for="proprio_adresse">Adresse et téléphone du propriétaire</label><input id="proprio_adresse" name="proprio_adresse"></div>
+  </div>
+  <div class="row">
+    <div><label for="visiteur">Personne pouvant faire visiter l'arbre</label><input id="visiteur" name="visiteur"></div>
+    <div><label for="visiteur_contact">Adresse et téléphone de cette personne</label><input id="visiteur_contact" name="visiteur_contact"></div>
+  </div>
+  <label for="favorable">Le propriétaire est-il favorable à la visite du public ?</label>
+  <select id="favorable" name="favorable"><option value="">— choisir —</option><option>Oui</option><option>Non</option></select>
+</fieldset>
+
+<fieldset>
+  <legend>7. Photo</legend>
+  <div class="aide">Joignez si possible une photo récente de l'arbre dans son environnement (notice, p. 7). Cette page ne l'envoie pas : ajoutez-la à votre mail ou à votre courrier.</div>
+  <label for="photo">Choisir une photo</label>
+  <input id="photo" type="file" accept="image/*">
+  <img id="apercu" alt="Aperçu de la photo">
+</fieldset>
+
+<fieldset>
+  <legend>8. Autres informations utiles</legend>
+  <textarea id="autres" name="autres"></textarea>
+</fieldset>
+
+<fieldset>
+  <legend>9. Enquêteur ou enquêtrice</legend>
+  <div class="row">
+    <div><label for="date_obs">Date de l'observation</label><input id="date_obs" name="date_obs" type="date"></div>
+    <div><label for="enqueteur">Nom de l'observateur ou de l'observatrice</label><input id="enqueteur" name="enqueteur" autocomplete="name"></div>
+  </div>
+  <div class="row">
+    <div><label for="adresse">Adresse</label><input id="adresse" name="adresse"></div>
+    <div><label for="telephone">Téléphone</label><input id="telephone" name="telephone" autocomplete="tel"></div>
+  </div>
+  <label for="courriel">Courriel</label><input id="courriel" name="courriel" autocomplete="email">
+</fieldset>
+
+<fieldset>
+  <legend>10. Consentement et données personnelles</legend>
+  <div class="aide">En effet, afin de pouvoir juger du caractère remarquable de ces arbres, une visite de terrain pourra être effectuée après avoir pris contact avec le propriétaire.</div>
+  <label class="check"><input type="checkbox" id="consent"> J'accepte que l'association Charente Nature me recontacte pour des compléments d'informations.</label>
+  <div class="aide">Vos données sont traitées par le Département de la Charente et Charente Nature pour l'inventaire. Vous pouvez demander à y accéder ou à les rectifier auprès du délégué à la protection des données du Département (31 bd Émile Roux, CS 60000, 16917 Angoulême cedex 9, ou www.lacharente.fr). Réclamation possible auprès de la CNIL (notice, p. 11).</div>
+</fieldset>
+
+<div class="actions">
+  <button type="button" id="copier">Copier la fiche</button>
+  <button type="button" class="sec" id="raz">Vider le formulaire</button>
+</div>
+<p id="msg" role="status"></p>
+</form>
+
+<fieldset style="margin-top:18px">
+  <legend>Retour de la fiche</legend>
+  <p>Si la notice explicative ne permet pas de répondre à toutes vos questions, ne pas hésiter à nous contacter :</p>
+  <p>En mairie, ou à Charente Nature :</p>
+  <p>Par courriel : <a href="mailto:arbres@charente-nature.org">arbres@charente-nature.org</a><br>
+  Par courrier : Charente Nature, impasse Lautrette, 16000 Angoulême<br>
+  Contact : Alexandre Dutrey, 07 83 68 19 58</p>
+  <p>Secteur environnement du Département : Frédéric Wahl, 06 08 62 72 32.</p>
+</fieldset>
+<fieldset style="margin-top:18px">
+  <legend>Conseil départemental de la Charente</legend>
+  <p>Direction des Mutations Environnementales et Solidarités Territoriales<br>
+  <a href="https://ged.lacharente.cloud/nuxeo/ui/#!/browse/cd16%E2%80%93ged_transverse/espaces_de_travail/P%C3%B4le%20Education%2C%20Culture/Direction%20D%C3%A9veloppement" target="_blank" rel="noopener">Direction des Mutations Environnementales et Solidarités Territoriales (espace de travail)</a><br>
+  Service Espaces naturels sensibles et biodiversité<br>
+  Site web : <a href="https://www.lacharente.fr" target="_blank" rel="noopener">www.lacharente.fr</a></p>
+</fieldset>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const champs = ['commune','cp','lieu','gps','reperes','essence','mesure_h','hauteur','circ','age_type','age','age_source','situation','forme','esthetique','morpho','valorisation','mode_valo','acces_public','niveau_acces','contact_prop','proprio_nom','proprio_adresse','visiteur','visiteur_contact','favorable','autres','date_obs','enqueteur','adresse','telephone','courriel'];
+const cases = {r_dim:'Dimensions exceptionnelles',r_coutume:'Coutumes',r_legende:'Légendes',r_relig:'Pratiques religieuses',r_bota:'Particularité botanique',r_aspect:'Aspect',r_sol:'Sol peu ordinaire',r_site:'Site exceptionnel',r_autre:'Autre particularité',r_age:'Âge exceptionnel',r_histoire:'Histoire',consent:'Accord pour être recontacté'};
+const libelles = {commune:'Commune',cp:'Code postal',lieu:'Lieu-dit',gps:'GPS',reperes:'Repères paysagers',essence:'Essence',mesure_h:'Méthode de mesure de la hauteur',hauteur:'Hauteur (m)',circ:'Circonférence à 1,30 m (cm)',age_type:'Âge connu ou estimé',age:'Âge',age_source:'Source de l\'âge',situation:'Situation particulière',forme:'Forme',esthetique:'Intérêt esthétique',morpho:'Caractéristiques morphologiques',valorisation:'Déjà mis en valeur',mode_valo:'Mode de mise en valeur',acces_public:'Accessible librement',niveau_acces:'Niveau d\'accès',contact_prop:'Contact pris avec le propriétaire',proprio_nom:'Propriétaire (nom)',proprio_adresse:'Propriétaire (adresse, téléphone)',visiteur:'Personne pouvant faire visiter',visiteur_contact:'Personne à visiter (contact)',favorable:'Propriétaire favorable à la visite',autres:'Autres informations',date_obs:'Date de l\'observation',enqueteur:'Observateur',adresse:'Adresse',telephone:'Téléphone',courriel:'Courriel'};
+
+function texte(){
+  const coches = Object.keys(cases).filter(k => $(k).checked).map(k => cases[k]);
+  return 'FICHE ARBRE REMARQUABLE – CHARENTE\n\nPourquoi remarquable : ' + (coches.length ? coches.join(', ') : '-') + '\n' + champs.map(c => libelles[c] + ' : ' + ($(c).value.trim() || '-')).join('\n');
+}
+
+function majAlerte(){
+  const prive = $('acces_public').value === 'Non';
+  $('alerte-prop').classList.toggle('on', prive && $('contact_prop').value !== 'Oui');
+}
+['acces_public','contact_prop'].forEach(id => $(id).addEventListener('change', majAlerte));
+$('photo').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) { $('apercu').style.display = 'none'; return; }
+  $('apercu').src = URL.createObjectURL(f);
+  $('apercu').style.display = 'block';
+});
+$('btn-gps').addEventListener('click', () => {
+  if (!navigator.geolocation) { $('msg').textContent = 'Localisation indisponible ici : saisissez les coordonnées à la main.'; return; }
+  $('msg').textContent = 'Recherche de la position…';
+  navigator.geolocation.getCurrentPosition(
+    p => { $('gps').value = p.coords.latitude.toFixed(5) + ', ' + p.coords.longitude.toFixed(5); $('msg').textContent = 'Coordonnées remplies. Vérifiez-les avant d\'envoyer.'; },
+    () => { $('msg').textContent = 'Localisation refusée ou indisponible : saisissez les coordonnées à la main.'; },
+    { enableHighAccuracy: true, timeout: 15000 }
+  );
+});
+$('copier').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(texte()); $('msg').textContent = 'Fiche copiée. Collez-la dans votre mail à arbres@charente-nature.org, avec la photo en pièce jointe.'; }
+  catch(e){ $('msg').textContent = 'Copie impossible ici : recopiez les champs à la main.'; }
+});
+$('raz').addEventListener('click', () => {
+  champs.forEach(c => $(c).value='');
+  Object.keys(cases).forEach(k => $(k).checked=false);
+  $('photo').value=''; $('apercu').style.display='none';
+  majAlerte();
+  $('msg').textContent='Formulaire vidé.';
+});
+</script>
+</body>
+</html>
