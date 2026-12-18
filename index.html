@@ -32,6 +32,8 @@ small{color:#5b6b75}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 button{background:var(--vert);color:#fff;border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer}
 button.sec{background:var(--bleu)}
+a.bouton{display:inline-block;background:var(--vert);color:#fff;border-radius:8px;padding:10px 14px;font-weight:600;text-decoration:none}
+a.bouton.sec{background:var(--bleu)}
 #msg{font-size:.9rem;color:var(--bleu);min-height:1.2em}
 #apercu{max-width:220px;margin-top:8px;border-radius:6px;display:none}
 header{position:relative;overflow:hidden}
@@ -96,6 +98,10 @@ header h1,header p{text-shadow:0 1px 3px rgba(0,0,0,.45)}
   <label for="essence">Essence : nom français ou scientifique, et nom local ou propre à l'arbre s'il existe</label>
   <input id="essence" name="essence" placeholder="ex. chêne pédonculé, « le chêne de la Vierge »">
   <div class="aide">Vous pouvez vous aider d'une application comme Pl@ntNet.</div>
+  <div class="actions">
+    <a class="bouton" href="https://play.google.com/store/apps/details?id=org.plantnet" target="_blank" rel="noopener">Télécharger Pl@ntNet (Android)</a>
+    <a class="bouton sec" href="https://apps.apple.com/app/id600547573" target="_blank" rel="noopener">Télécharger Pl@ntNet (iPhone)</a>
+  </div>
 
   <label for="mesure_h">Hauteur : méthode</label>
   <select id="mesure_h" name="mesure_h">
