@@ -219,7 +219,7 @@ header h1,header p{text-shadow:0 1px 3px rgba(0,0,0,.45)}
   <div class="aide" id="envoi-texte" hidden>Joignez la photo de l'arbre en pièce jointe. Vous pouvez aussi télécharger la fiche (PDF) ou le fichier pour Excel avec les boutons ci-dessus, puis joindre ces documents à votre courriel.</div>
   <div id="envoi-mail" hidden>
     <div class="actions"><button type="button" id="mailto">Préparer le courriel</button></div>
-    <div class="aide">Ouvre votre messagerie, adressée à arbres@charente-nature.org, avec la fiche dans le corps du mail. Joignez la photo de l'arbre en pièce jointe.</div>
+    <div class="aide">Ouvre votre messagerie, adressée à arbres@charente-nature.org, avec un message type. Joignez la fiche téléchargée et la photo de l'arbre en pièce jointe.</div>
   </div>
   <div id="envoi-courrier" hidden>
     <div class="aide">Imprimez la fiche et envoyez-la à : Charente Nature, impasse Lautrette, 16000 Angoulême. Joignez une photo imprimée si possible.</div>
@@ -298,10 +298,8 @@ function majMode(){
 }
 document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', majMode));
 $('mailto').addEventListener('click', () => {
-  const t = texte();
-  navigator.clipboard.writeText(t).catch(() => {});
   const sujet = 'Fiche arbre remarquable – ' + ($('commune').value.trim() || 'commune non renseignée') + ($('essence').value.trim() ? ' – ' + $('essence').value.trim() : '');
-  const corps = t.length < 1500 ? t : 'Bonjour,\n\nVeuillez trouver la fiche ci-dessous (déjà copiée : collez-la ici).\n\nCordialement';
+  const corps = 'Bonjour,\n\nJe vous joins la fiche de recensement ci-jointe, ainsi que la photo de l\'arbre.\n\nCordialement';
   location.href = 'mailto:arbres@charente-nature.org?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
 });
 $('imprimer').addEventListener('click', () => window.print());
