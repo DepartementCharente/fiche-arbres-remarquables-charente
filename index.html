@@ -216,6 +216,7 @@ header h1,header p{text-shadow:0 1px 3px rgba(0,0,0,.45)}
   <div class="aide">Choisissez un seul mode d'envoi, pour éviter les doublons.</div>
   <label class="check"><input type="radio" name="mode" value="mail"> Par courriel</label>
   <label class="check"><input type="radio" name="mode" value="courrier"> Par courrier</label>
+  <div class="aide" id="envoi-texte" hidden>Joignez la photo de l'arbre en pièce jointe. Vous pouvez aussi télécharger la fiche (texte) ou le fichier pour Excel avec les boutons en bas du formulaire, puis joindre ces documents à votre courriel.</div>
   <div id="envoi-mail" hidden>
     <div class="actions"><button type="button" id="mailto">Préparer le courriel</button></div>
     <div class="aide">Ouvre votre messagerie, adressée à arbres@charente-nature.org, avec la fiche dans le corps du mail. Joignez la photo de l'arbre en pièce jointe.</div>
@@ -227,14 +228,13 @@ header h1,header p{text-shadow:0 1px 3px rgba(0,0,0,.45)}
 </fieldset>
 <div class="actions">
   <button type="button" id="copier">Copier la fiche</button>
-  <button type="button" id="telecharger">Télécharger la fiche</button>
+  <button type="button" id="telecharger">Télécharger la fiche (PDF)</button>
   <button type="button" id="telecharger-csv">Télécharger pour Excel</button>
   <button type="button" class="sec" id="raz">Vider le formulaire</button>
 </div>
 <p id="msg" role="status"></p>
-<div class="aide">Joignez la photo de l'arbre en pièce jointe. Vous pouvez aussi télécharger la fiche (texte) ou le fichier pour Excel avec les boutons ci-dessous, puis joindre ces documents à votre courriel.</div>
 <div class="actions">
-  <button type="button" id="fin-txt">Télécharger la fiche (texte)</button>
+  <button type="button" id="fin-txt">Télécharger la fiche (PDF)</button>
   <button type="button" id="fin-excel">Télécharger pour Excel</button>
 </div>
 </form>
@@ -257,6 +257,7 @@ header h1,header p{text-shadow:0 1px 3px rgba(0,0,0,.45)}
   <p class="credit">Photo : Florian Pecile</p>
 </main>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const champs = ['commune','cp','lieu','gps','reperes','essence','mesure_h','hauteur','circ','age_type','age','age_source','situation','forme','esthetique','morpho','valorisation','mode_valo','acces_public','niveau_acces','contact_prop','proprio_nom','proprio_adresse','visiteur','visiteur_contact','favorable','autres','date_obs','enqueteur','adresse','telephone','courriel'];
@@ -297,6 +298,7 @@ function majMode(){
   const v = m ? m.value : '';
   $('envoi-mail').hidden = v !== 'mail';
   $('envoi-courrier').hidden = v !== 'courrier';
+  $('envoi-texte').hidden = v === '';
 }
 document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', majMode));
 $('mailto').addEventListener('click', () => {
@@ -326,15 +328,24 @@ $('telecharger-csv').addEventListener('click', () => {
   $('msg').textContent = 'Fichier Excel téléchargé. Joignez-le et la photo au mail.';
 });
 $('telecharger').addEventListener('click', () => {
-  const blob = new Blob([texte()], { type: 'text/plain;charset=utf-8' });
-  const lien = document.createElement('a');
-  lien.href = URL.createObjectURL(blob);
-  lien.download = 'fiche-arbre-remarquable-' + new Date().toISOString().slice(0, 10) + '.txt';
-  document.body.appendChild(lien);
-  lien.click();
-  lien.remove();
-  setTimeout(() => URL.revokeObjectURL(lien.href), 1000);
-  $('msg').textContent = 'Fiche téléchargée. Joignez ce fichier et la photo au mail.';
+  if (!window.jspdf) { $('msg').textContent = 'PDF indisponible sans connexion : utilisez le fichier Excel ou Imprimer la fiche.'; return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const marge = 15, largeur = 180;
+  let y = 20;
+  doc.setFontSize(14);
+  doc.text('Fiche arbre remarquable – Charente', marge, y);
+  y += 10;
+  doc.setFontSize(10);
+  for (const ligne of texte().split('\n').slice(1)) {
+    for (const morceau of doc.splitTextToSize(ligne, largeur)) {
+      if (y > 280) { doc.addPage(); y = 20; }
+      doc.text(morceau, marge, y);
+      y += 5;
+    }
+  }
+  doc.save('fiche-arbre-remarquable-' + new Date().toISOString().slice(0, 10) + '.pdf');
+  $('msg').textContent = 'Fiche PDF téléchargée. Joignez ce fichier et la photo au mail.';
 });
 $('raz').addEventListener('click', () => {
   champs.forEach(c => $(c).value='');
