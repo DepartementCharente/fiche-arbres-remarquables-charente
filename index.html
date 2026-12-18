@@ -216,7 +216,7 @@ header h1,header p{text-shadow:0 1px 3px rgba(0,0,0,.45)}
   <div class="aide">Choisissez un seul mode d'envoi, pour éviter les doublons.</div>
   <label class="check"><input type="radio" name="mode" value="mail"> Par courriel</label>
   <label class="check"><input type="radio" name="mode" value="courrier"> Par courrier</label>
-  <div class="aide" id="envoi-texte" hidden>Joignez la photo de l'arbre en pièce jointe. Vous pouvez aussi télécharger la fiche (PDF) ou le fichier pour Excel avec les boutons en bas du formulaire, puis joindre ces documents à votre courriel.</div>
+  <div class="aide" id="envoi-texte" hidden>Joignez la photo de l'arbre en pièce jointe. Vous pouvez aussi télécharger la fiche (PDF) ou le fichier pour Excel avec les boutons ci-dessus, puis joindre ces documents à votre courriel.</div>
   <div id="envoi-mail" hidden>
     <div class="actions"><button type="button" id="mailto">Préparer le courriel</button></div>
     <div class="aide">Ouvre votre messagerie, adressée à arbres@charente-nature.org, avec la fiche dans le corps du mail. Joignez la photo de l'arbre en pièce jointe.</div>
@@ -233,10 +233,6 @@ header h1,header p{text-shadow:0 1px 3px rgba(0,0,0,.45)}
   <button type="button" class="sec" id="raz">Vider le formulaire</button>
 </div>
 <p id="msg" role="status"></p>
-<div class="actions">
-  <button type="button" id="fin-txt">Télécharger la fiche (PDF)</button>
-  <button type="button" id="fin-excel">Télécharger pour Excel</button>
-</div>
 </form>
 
 <fieldset style="margin-top:18px">
@@ -309,8 +305,6 @@ $('mailto').addEventListener('click', () => {
   location.href = 'mailto:arbres@charente-nature.org?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
 });
 $('imprimer').addEventListener('click', () => window.print());
-$('fin-txt').addEventListener('click', () => $('telecharger').click());
-$('fin-excel').addEventListener('click', () => $('telecharger-csv').click());
 function csvCase(v){ v = String(v); return /[";\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 $('telecharger-csv').addEventListener('click', () => {
   const coches = Object.keys(cases).filter(k => $(k).checked).map(k => cases[k]);
