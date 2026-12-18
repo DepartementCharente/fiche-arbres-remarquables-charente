@@ -205,8 +205,24 @@ header h1,header p{text-shadow:0 1px 3px rgba(0,0,0,.45)}
   <div class="aide">Vos données sont traitées par le Département de la Charente et Charente Nature pour l'inventaire. Vous pouvez demander à y accéder ou à les rectifier auprès du délégué à la protection des données du Département (31 bd Émile Roux, CS 60000, 16917 Angoulême cedex 9, ou www.lacharente.fr). Réclamation possible auprès de la CNIL (notice, p. 11).</div>
 </fieldset>
 
+<fieldset>
+  <legend>Envoi de la fiche</legend>
+  <div class="aide">Choisissez un seul mode d'envoi, pour éviter les doublons.</div>
+  <label class="check"><input type="radio" name="mode" value="mail"> Par courriel</label>
+  <label class="check"><input type="radio" name="mode" value="courrier"> Par courrier</label>
+  <div id="envoi-mail" hidden>
+    <div class="actions"><button type="button" id="mailto">Préparer le courriel</button></div>
+    <div class="aide">Ouvre votre messagerie, adressée à arbres@charente-nature.org, avec la fiche dans le corps du mail. Joignez la photo de l'arbre en pièce jointe.</div>
+  </div>
+  <div id="envoi-courrier" hidden>
+    <div class="aide">Imprimez la fiche et envoyez-la à : Charente Nature, impasse Lautrette, 16000 Angoulême. Joignez une photo imprimée si possible.</div>
+    <div class="actions"><button type="button" class="sec" id="imprimer">Imprimer la fiche</button></div>
+  </div>
+</fieldset>
 <div class="actions">
   <button type="button" id="copier">Copier la fiche</button>
+  <button type="button" id="telecharger">Télécharger la fiche</button>
+  <button type="button" id="telecharger-csv">Télécharger pour Excel</button>
   <button type="button" class="sec" id="raz">Vider le formulaire</button>
 </div>
 <p id="msg" role="status"></p>
@@ -264,6 +280,48 @@ $('btn-gps').addEventListener('click', () => {
 $('copier').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(texte()); $('msg').textContent = 'Fiche copiée. Collez-la dans votre mail à arbres@charente-nature.org, avec la photo en pièce jointe.'; }
   catch(e){ $('msg').textContent = 'Copie impossible ici : recopiez les champs à la main.'; }
+});
+function majMode(){
+  const m = document.querySelector('input[name=mode]:checked');
+  const v = m ? m.value : '';
+  $('envoi-mail').hidden = v !== 'mail';
+  $('envoi-courrier').hidden = v !== 'courrier';
+}
+document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', majMode));
+$('mailto').addEventListener('click', () => {
+  const t = texte();
+  navigator.clipboard.writeText(t).catch(() => {});
+  const sujet = 'Fiche arbre remarquable – ' + ($('commune').value.trim() || 'commune non renseignée') + ($('essence').value.trim() ? ' – ' + $('essence').value.trim() : '');
+  const corps = t.length < 1500 ? t : 'Bonjour,\n\nVeuillez trouver la fiche ci-dessous (déjà copiée : collez-la ici).\n\nCordialement';
+  location.href = 'mailto:arbres@charente-nature.org?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
+});
+$('imprimer').addEventListener('click', () => window.print());
+function csvCase(v){ v = String(v); return /[";\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+$('telecharger-csv').addEventListener('click', () => {
+  const coches = Object.keys(cases).filter(k => $(k).checked).map(k => cases[k]);
+  const entetes = ['Pourquoi remarquable'].concat(champs.map(c => libelles[c]));
+  const valeurs = [coches.length ? coches.join(', ') : '-'].concat(champs.map(c => $(c).value.trim() || '-'));
+  const contenu = '\uFEFF' + entetes.map(csvCase).join(';') + '\r\n' + valeurs.map(csvCase).join(';') + '\r\n';
+  const blob = new Blob([contenu], { type: 'text/csv;charset=utf-8' });
+  const lien = document.createElement('a');
+  lien.href = URL.createObjectURL(blob);
+  lien.download = 'fiche-arbre-remarquable-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(lien);
+  lien.click();
+  lien.remove();
+  setTimeout(() => URL.revokeObjectURL(lien.href), 1000);
+  $('msg').textContent = 'Fichier Excel téléchargé. Joignez-le et la photo au mail.';
+});
+$('telecharger').addEventListener('click', () => {
+  const blob = new Blob([texte()], { type: 'text/plain;charset=utf-8' });
+  const lien = document.createElement('a');
+  lien.href = URL.createObjectURL(blob);
+  lien.download = 'fiche-arbre-remarquable-' + new Date().toISOString().slice(0, 10) + '.txt';
+  document.body.appendChild(lien);
+  lien.click();
+  lien.remove();
+  setTimeout(() => URL.revokeObjectURL(lien.href), 1000);
+  $('msg').textContent = 'Fiche téléchargée. Joignez ce fichier et la photo au mail.';
 });
 $('raz').addEventListener('click', () => {
   champs.forEach(c => $(c).value='');
